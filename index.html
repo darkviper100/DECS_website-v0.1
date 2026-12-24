@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DECS — Digital Emergency Child Safety (Prototype v-0.1)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #182340;
+      --text: #eef2ff;
+      --muted: #a6b3d1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+
+    /* Emergency Banner */
+    .helpline-bar {
+      background: #1e1120;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .helpline-bar strong { color: #fca5a5; }
+
+    /* Header & Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--surface); }
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Layout */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(34, 197, 94, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.2; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 72ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h3 { margin-bottom: 8px; font-size: 1.05rem; }
+    .card p, .card li { color: var(--muted); font-size: 0.94rem; }
+    .card ul { padding-left: 18px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #06101c;
+      border-color: transparent;
+    }
+    .btn.secondary {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    label { font-size: 0.88rem; color: var(--text); display: grid; gap: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .notice {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #dcfce7;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .role-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .role-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .role-chip.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.15);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="helpline-bar">
+    <div><strong>Emergency (India):</strong> 112 (Police/Emergency) · 1098 (Childline) · 14416 (Tele-MANAS)</div>
+    <div>Privacy Rule: Never post real child names, photos, or addresses publicly.</div>
+  </div>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span>DECS</span>
+        <span class="badge">v-0.1 Prototype</span>
+      </div>
+      <nav aria-label="Primary Navigation">
+        <button class="nav-btn active" data-page="home">Home</button>
+        <button class="nav-btn" data-page="about">About Us</button>
+        <button class="nav-btn" data-page="goal">Goal</button>
+        <button class="nav-btn" data-page="contact">Contact Us</button>
+        <button class="nav-btn" data-page="join">Want to Join Us</button>
+        <button class="nav-btn" data-page="login">Login</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <h1>Digital Emergency Child Safety (DECS)</h1>
+        <p>
+          A trauma-informed child safety, caregiver support, and institutional accountability framework
+          built on top of DEBS. Zero-shame guidance for families, safe school re-entry, and documented
+          escalation without relying on heavy local infrastructure.
+        </p>
+        <div class="cta-row">
+          <button class="btn primary" data-go="join">Want to Join Us</button>
+          <button class="btn secondary" data-go="goal">Explore Goals</button>
+          <button class="btn" data-go="login">Member / Responder Login</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Caregiver Quick-Cards</h3>
+          <p>No-scold screen rules, nocturnal panic grounding, and first-day soft school re-entry steps.</p>
+        </div>
+        <div class="card">
+          <h3>"No-Escape" School Rule</h3>
+          <p>Written reasons instead of "abnormal" labels, clean Transfer Certificates, and fee refund tracking.</p>
+        </div>
+        <div class="card">
+          <h3>Safe-Study Bridge</h3>
+          <p>Low-pressure learning continuity using official public resources (NCERT, DIKSHA, SWAYAM, NIOS).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT US -->
+    <section id="page-about" class="page">
+      <div class="hero">
+        <h1>About DECS</h1>
+        <p>
+          DECS exists so vulnerable children and middle-class families are not left alone between
+          medical recovery, school stigma, and procedural delays.
+        </p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Anti-Capture Architecture</h3>
+          <p>Role separation across finance, anonymized logs, and legal/public representation—trust in systems, not single individuals.</p>
+        </div>
+        <div class="card">
+          <h3>Official Escalation First</h3>
+          <p>Works alongside 112, 1098, 14416, CWC, DLSA, SCPCR/NCPCR, and education authorities with written trails.</p>
+        </div>
+        <div class="card">
+          <h3>Zero-Budget Readiness</h3>
+          <p>Designed to run in browsers and shared devices without storing sensitive family data locally.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GOAL -->
+    <section id="page-goal" class="page">
+      <div class="hero">
+        <h1>Our Goals & Roadmap</h1>
+        <p>Moving from theory to verifiable documentation, safe education bridges, and board-level accountability.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Phase 1: Caregiver Kit</h3>
+          <ul>
+            <li>1-page Hindi/Hinglish crisis & re-entry cards</li>
+            <li>Pre-crisis listening & early-warning checklists</li>
+            <li>Open Drive resource vault</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Phase 2: Safe-Study Bridge</h3>
+          <ul>
+            <li>Micro-learning & NIOS transition guidance</li>
+            <li>Zero-shame progress tracking</li>
+            <li>Verified mentor screening standards</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Phase 3: Policy & PIL</h3>
+          <ul>
+            <li>Anonymized evidence bank (zero PII)</li>
+            <li>Board representations (CBSE, UP Board, ICSE)</li>
+            <li>Public interest litigation where required</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT US -->
+    <section id="page-contact" class="page">
+      <div class="hero">
+        <h1>Contact Us</h1>
+        <p>For non-emergency coordination, documentation queries, or institutional escalation guidance.</p>
+      </div>
+      <form id="contactForm">
+        <label>
+          Your Name / Role (e.g., Parent, Educator, Advocate)
+          <input type="text" required placeholder="Enter name or role" />
+        </label>
+        <label>
+          State / District
+          <input type="text" required placeholder="e.g., Uttar Pradesh / Hathras" />
+        </label>
+        <label>
+          Topic
+          <select>
+            <option>School Re-Entry / Clean TC / Fee Refund</option>
+            <option>PTM / Result Shaming Support</option>
+            <option>Safe-Study Bridge / NIOS Query</option>
+            <option>Evidence Bank / Policy Feedback</option>
+          </select>
+        </label>
+        <label>
+          Message (Do NOT include child's real name, photo, or exact address)
+          <textarea rows="4" required placeholder="Share factual context only..."></textarea>
+        </label>
+        <button class="btn primary" type="submit">Submit Prototype Inquiry</button>
+        <div id="contactNotice" class="notice">
+          Logged locally in browser memory (v-0.1 demo). Connect a privacy-compliant backend before live use.
+        </div>
+      </form>
+    </section>
+
+    <!-- WANT TO JOIN US -->
+    <section id="page-join" class="page">
+      <div class="hero">
+        <h1>Want to Join Us</h1>
+        <p>DECS grows through disciplined contributors—legal researchers, counselors, designers, educators, and documentation stewards.</p>
+      </div>
+      <form id="joinForm">
+        <label>
+          Full Name
+          <input type="text" required placeholder="Your name" />
+        </label>
+        <label>
+          Email or Contact Handle
+          <input type="text" required placeholder="name@example.com" />
+        </label>
+        <label>
+          Track / Wing
+          <select>
+            <option>Legal & Policy Research</option>
+            <option>Trauma-Informed Care & Content (Hindi/Hinglish)</option>
+            <option>Safe-Study Bridge & Mentorship</option>
+            <option>Tech, Privacy Firewall & Audit Logs</option>
+            <option>Finance & Public Ledger Stewardship</option>
+          </select>
+        </label>
+        <label>
+          Brief Note on How You Can Contribute
+          <textarea rows="3" required placeholder="Availability, skills, or relevant experience..."></textarea>
+        </label>
+        <button class="btn secondary" type="submit">Request Onboarding (Demo)</button>
+        <div id="joinNotice" class="notice">
+          Application preview captured (v-0.1). Real onboarding requires background checks & conflict-of-interest disclosures.
+        </div>
+      </form>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="page-login" class="page">
+      <div class="hero">
+        <h1>DECS Login (Prototype)</h1>
+        <p>Role-based access preview for stewards, verified responders, and auditors.</p>
+      </div>
+      <form id="loginForm">
+        <div class="role-tabs" role="group" aria-label="Select Role">
+          <button type="button" class="role-chip active" data-role="Steward">Steward</button>
+          <button type="button" class="role-chip" data-role="Responder">Responder</button>
+          <button type="button" class="role-chip" data-role="Auditor">Auditor</button>
+        </div>
+        <label>
+          Member ID / Email
+          <input type="text" required placeholder="steward@decs.org" />
+        </label>
+        <label>
+          Passphrase / OTP
+          <input type="password" required placeholder="••••••••" />
+        </label>
+        <button class="btn primary" type="submit">Sign In (Demo)</button>
+        <div id="loginNotice" class="notice"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    DECS Prototype v-0.1 · Built for zero-install browser preview · Crisis help: 112 / 1098 / 14416
+  </footer>
+
+  <script>
+    const pages = document.querySelectorAll('.page');
+    const navBtns = document.querySelectorAll('.nav-btn');
+
+    function showPage(name) {
+      pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navBtns.forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+    document.querySelectorAll('[data-go]').forEach(el => {
+      el.addEventListener('click', () => showPage(el.dataset.go));
+    });
+
+    let selectedRole = 'Steward';
+    document.querySelectorAll('.role-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedRole = chip.dataset.role;
+      });
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('contactNotice').style.display = 'block';
+    });
+
+    document.getElementById('joinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('joinNotice').style.display = 'block';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const notice = document.getElementById('loginNotice');
+      notice.textContent = `Demo session started as ${selectedRole} (no backend auth connected in v-0.1).`;
+      notice.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
